@@ -291,6 +291,22 @@ const romcal = new Romcal({
 const days = {};
 const unresolved = [];
 
+// A slot is year-specific when the same day lists different citations for it
+// in different years of its cycle (A/B/C on Sundays, I/II on weekdays). Holy
+// Family, for instance, reads Sirach every year but changes its Gospel.
+function differsByYear(bucket, label, years, slot) {
+  if (!label) return false;
+  // Feasts resolved by date join their source rows with " + ".
+  return label.split(' + ').some((part) => {
+    const seen = new Set();
+    for (const y of years) {
+      const list = bucket[part + '|' + y]?.[slot];
+      if (list) seen.add(list.map((e) => e.citation).join(' / '));
+    }
+    return seen.size > 1;
+  });
+}
+
 for (let y = FIRST_YEAR; y <= LAST_YEAR; y++) {
   const cal = await romcal.generateCalendar(y);
   for (const [iso, entries] of Object.entries(cal)) {
@@ -310,6 +326,7 @@ for (let y = FIRST_YEAR; y <= LAST_YEAR; y++) {
     let label = null;
     let source = null;
     let firstFromFerial = false;
+    let ferialLabelUsed = null;
 
     if (dow === 0) {
       source = 'sunday';
@@ -345,6 +362,7 @@ for (let y = FIRST_YEAR; y <= LAST_YEAR; y++) {
       // A proper Gospel with no proper first reading also falls back here.
       const fLabel = ferialLabel(day, iso);
       const ferial = mergeVariants(lect.weekdays, fLabel, weekdayCycle);
+      if (ferial) ferialLabelUsed = fLabel;
       if (readings && readings.gospel && ferial && ferial.first) {
         readings = { ...readings, first: ferial.first };
         firstFromFerial = true;
@@ -370,6 +388,18 @@ for (let y = FIRST_YEAR; y <= LAST_YEAR; y++) {
       const from = readings.gospel || readings.first || [];
       rec.lectionary = from.length ? from[0].lectionary : null;
       if (firstFromFerial) rec.firstFromFerial = true;
+
+      const yearSlots = [];
+      for (const slot of ['first', 'second', 'gospel']) {
+        if (!readings[slot]) continue;
+        const fromFerial = source === 'ferial' || (slot === 'first' && firstFromFerial);
+        const specific = fromFerial
+          ? differsByYear(lect.weekdays, ferialLabelUsed, ['1', '2'], slot)
+          : differsByYear(lect.sundays, label, ['A', 'B', 'C'], slot) ||
+            differsByYear(lect.weekdays, label, ['1', '2'], slot);
+        if (specific) yearSlots.push(slot);
+      }
+      if (yearSlots.length) rec.yearSpecific = yearSlots;
     }
     if (!complete(readings)) {
       rec.unverified = true;

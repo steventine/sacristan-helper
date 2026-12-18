@@ -198,10 +198,16 @@ function card(id, n, step, action, iso, rec, slot, extra) {
   }
   const key = sunday + ':' + id;
   const done = localStorage.getItem(key) === '1';
+  // Show the year only when this card's reading changes with it. The Sunday
+  // Lectionary card covers both readings it bookmarks.
+  const ys = rec.yearSpecific || [];
+  const yearMatters = ys.includes(slot) || (slot === 'first' && ys.includes('second'));
+  const year = yearMatters && rec.cycle
+    ? ', Year ' + ({ 1: 'I', 2: 'II' }[rec.cycle] || rec.cycle) : '';
   return '<section class="card' + (done ? ' done' : '') + '" data-key="' + key + '">' +
     '<div class="step"><span class="num">' + n + '</span>' + step + '</div>' +
     '<div class="action">' + action + '</div>' +
-    '<div class="day">' + esc(rec.title) + ' <span class="date">· ' + pretty(iso) + '</span></div>' +
+    '<div class="day">' + esc(rec.title + year) + ' <span class="date">· ' + pretty(iso) + '</span></div>' +
     citationHtml(rec[slot]) + (extra ? extra(rec) : '') + lecHtml(rec) + flagsFor(rec) +
     '<footer><label class="check"><input type="checkbox"' + (done ? ' checked' : '') + '> Done</label>' +
     '<a class="verify" href="' + rec.usccb + '" target="_blank" rel="noopener">Verify on USCCB</a></footer>' +
