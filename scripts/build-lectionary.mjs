@@ -86,6 +86,21 @@ let skipped = 0;
 }
 if (skipped) console.warn('WARNING: ' + skipped + ' Sunday rows had an unparseable Lect# cell');
 
+// Citations where the upstream table uses the Latin (Vulgate) verse numbering
+// instead of the New American Bible numbering printed in the US Lectionary
+// (and shown on USCCB). Same passage, different verse numbers. Only Sundays
+// need this: the US weekday Lectionary keeps the Vulgate numbers (e.g. Sir
+// 17:20-24 on Monday of Week 8, Year I), and USCCB shows them that way.
+const CITATION_FIXES = {
+  'Sir 3:3-7, 14-17a': 'Sir 3:2-6, 12-14',             // Holy Family (Lect. 17)
+  'Sir 15:16-21': 'Sir 15:15-20',                      // 6th Sunday OT, Year A (Lect. 76)
+  'Sir 27:5-8 (alt. ref. 27:4-7)': 'Sir 27:4-7',       // 8th Sunday OT, Year C (Lect. 84)
+};
+for (const day of Object.values(sundays))
+  for (const list of Object.values(day))
+    for (const entry of list)
+      entry.citation = CITATION_FIXES[entry.citation] ?? entry.citation;
+
 writeFileSync('data/lectionary.json', JSON.stringify({
   source: 'catholic-resources.org/Lectionary (Felix Just, S.J.) - US Lectionary for Mass',
   built: new Date().toISOString().slice(0, 10),

@@ -16,6 +16,10 @@ const KNOWN = {
   '2026-08-30': { lectionary: '124', gospel: 'Matt 16:21-27' },
   '2026-11-01': { lectionary: '667', first: 'Rev 7:2-4, 9-14', second: '1 John 3:1-3', gospel: 'Matt 5:1-12a' },
   '2026-06-29': { lectionary: '591', first: 'Acts 12:1-11', second: '2 Tim 4:6-8, 17-18', gospel: 'Matt 16:13-19' },
+  '2026-12-27': { lectionary: '17', first: 'Sir 3:2-6, 12-14', gospel: 'Luke 2:22-40 or 2:22, 39-40' },
+  '2026-02-15': { lectionary: '76', first: 'Sir 15:15-20' },
+  '2028-02-27': { lectionary: '84', first: 'Sir 27:4-7' },
+  '2027-05-24': { first: 'Sir 17:20-24' }, // weekday: US book keeps Vulgate numbering
   '2027-08-15': { lectionary: '622', first: 'Rev 11:19a; 12:1-6a, 10ab', second: '1 Cor 15:20-27', gospel: 'Luke 1:39-56' },
 };
 
